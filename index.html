@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NAVE · From Scent to Signal to Space</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Pinned CDN version. Relative paths also work in GitHub Pages subdirectories. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <header id="ui">
+    <h1><span>NAVE</span><small>a walk through scent, translated into data</small></h1>
+    <div class="buttons">
+      <button id="btn-vr" class="primary" disabled>Enter VR</button>
+      <button id="btn-cam-start">Start camera</button>
+      <button id="btn-cam-stop" disabled>Stop camera</button>
+      <button id="btn-reset">Reset position</button>
+      <button id="btn-tour" class="data-only">Replay session</button>
+      <label class="file data-only">Load data<input id="csv-input" type="file" accept=".csv,text/csv" multiple hidden></label>
+    </div>
+    <div class="dataset data-only">
+      <select id="ds-select" aria-label="Dataset"></select>
+      <span id="ds-info">Loading recording…</span>
+    </div>
+    <p id="message" role="status"></p>
+    <p class="hint">
+      Pinch: <b>thumb + index</b> = walk · <b>thumb + little</b> = turn right · <b>thumb + ring</b> = turn left.
+      Keyboard: W / E / Q. Drag to look around. <a href="analysis.html">About the data →</a>
+    </p>
+  </header>
+
+  <aside id="debug" aria-label="System status">
+    <h2>System status</h2>
+    <table>
+      <tr><th>XR session</th><td id="d-xr">–</td></tr>
+      <tr><th>Hand tracking</th><td id="d-hand">–</td></tr>
+      <tr><th>Active hand</th><td id="d-active-hand">–</td></tr>
+      <tr><th>Active gesture</th><td id="d-pinch">–</td></tr>
+      <tr><th>Walk speed</th><td id="d-walk">0</td></tr>
+      <tr><th>Turn speed</th><td id="d-turn">0</td></tr>
+      <tr><th>Scale</th><td id="d-scale">–</td></tr>
+      <tr><th>Eye height</th><td id="d-eye">–</td></tr>
+      <tr><th>Pinch ratios</th><td id="d-ratios">–</td></tr>
+      <tr><th>FPS</th><td id="d-fps">–</td></tr>
+    </table>
+  </aside>
+
+
+  <aside id="data-panel" class="data-only" aria-label="Recording data">
+    <h2>Live reading · where you stand is when</h2>
+    <table>
+      <tr><th>Time</th><td id="v-time">–</td></tr>
+      <tr><th>Attention <i class="sw att"></i></th><td id="v-att">–</td></tr>
+      <tr><th>Meditation <i class="sw med"></i></th><td id="v-med">–</td></tr>
+      <tr><th>Arousal</th><td id="v-aro">–</td></tr>
+      <tr><th>Signal quality</th><td id="v-valid">–</td></tr>
+    </table>
+    <canvas id="spark" aria-label="Attention and meditation over time"></canvas>
+    <details>
+      <summary>How the space responds</summary>
+      <ul>
+        <li><b>Winding promenade</b> follows the 560-second recording</li>
+        <li><b>Light fins</b> rise with attention and open with meditation</li>
+        <li><b>Color and drift</b> respond to arousal</li>
+        <li><b>Wide thresholds</b> mark transitions through the session</li>
+        <li><b>Pale forms</b> mark poor signal; no value is inferred</li>
+        <li><b>Scent field</b> interprets the lemon, rose, orange and almond blend</li>
+        <li><b>Moving light</b> replays the recording in real time</li>
+      </ul>
+      <p>Headset-derived indices, not raw EEG or direct measures of emotion. Values are normalized within this recording and smoothed over 5 seconds.</p>
+    </details>
+  </aside>
+
+  <div id="cam-preview" hidden>
+    <div class="mirror">
+      <video id="cam-video" playsinline muted></video>
+      <canvas id="cam-overlay"></canvas>
+    </div>
+  </div>
+
+  <dialog id="consent">
+    <form method="dialog">
+      <h2>Camera access</h2>
+      <p>Your webcam image is used for desktop hand tracking. It is processed in your browser and is not sent or saved. Continue?</p>
+      <menu>
+        <button value="cancel">Cancel</button>
+        <button value="allow" class="primary">Allow camera</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

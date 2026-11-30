@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Analysis · NAVE</title>
+<style>
+:root{--ink:#161616;--muted:#777;--line:#dedede;--accent:#c21879;--wash:#faf8fa}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#fff;font:15px/1.55 Arial,Helvetica,sans-serif}
+main{max-width:1100px;margin:auto;padding:0 24px 80px}
+header{border-bottom:1px solid var(--line);padding:14px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;letter-spacing:.08em}
+header a{color:var(--muted);text-decoration:none;margin-left:16px}header a:hover{color:var(--accent)}
+.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-top:60px}
+h1{font-size:clamp(36px,6vw,72px);line-height:1;letter-spacing:-.06em;font-weight:500;margin:14px 0 20px}
+h2{font-size:clamp(24px,3vw,36px);letter-spacing:-.04em;font-weight:500;margin:50px 0 12px}
+p{max-width:760px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:24px 0}
+.card{border:1px solid var(--line);border-top:3px solid var(--accent);padding:14px 16px}
+.card b{display:block;font-size:26px;letter-spacing:-.04em;font-weight:500}
+.card span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+canvas{width:100%;display:block;border:1px solid var(--line);background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.note{padding:14px 18px;border-left:2px solid var(--accent);background:var(--wash);margin:20px 0;font-size:13.5px;max-width:860px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:14px 0}
+th,td{border-bottom:1px solid #ddd;text-align:left;padding:9px 8px;vertical-align:top}th{font-weight:500;color:var(--accent)}
+.tag{display:inline-block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;border:1px solid #ccc;border-radius:100px;padding:2px 8px;margin-right:4px}
+.tag.m{border-color:var(--accent);color:var(--accent)}
+.file{display:inline-block;border:1px solid #bbb;padding:8px 12px;cursor:pointer;font-size:12px}
+.file:hover{background:var(--ink);color:#fff}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><b>EXPERIMENTAL WORKSHOP / DATA ANALYSIS</b><span><a href="index.html">NAVE (3D / VR) →</a></span></header>
+<main>
+  <div class="eyebrow">01 / Reading the data</div>
+  <h1>What is actually<br>in this file?</h1>
+  <p>One participant, one continuous 560-second recording, four derived 0–100 indices sampled once per second.
+     This page documents how the file is read, cleaned, summarised and interpreted — and where interpretation must stop.
+     Every number below is computed in your browser from <span class="mono">data/student_a.csv</span> by the same code (<span class="mono">js/data.js</span>) that drives the 3D space.</p>
+  <label class="file">Load another CSV<input id="csv" type="file" accept=".csv,text/csv" hidden></label>
+  <span class="small" id="srcinfo"></span>
+
+  <div class="cards" id="cards"></div>
+
+  <h2>Signals in time</h2>
+  <p class="muted">Pale bands mark samples flagged <b>invalid</b> (<span class="mono">valid = 0</span>); darker bands mark <span class="mono">signal_flag = poor</span>. Raw values are plotted as recorded; the heavier line is the 5 s moving average used by the spatial mapping.</p>
+  <canvas id="timeline" height="520"></canvas>
+
+  <div class="two">
+    <div><h2>Distributions</h2><canvas id="hist" height="230"></canvas><p class="small">Valid samples only. Attention spans nearly the full 0–100 range; meditation sits mid-range; calm and arousal stay in a narrow band (see below).</p></div>
+    <div><h2>Co-movement</h2><canvas id="corr" height="230"></canvas><p class="small">Pearson r, valid samples only. Descriptive, within one recording — not evidence of causation.</p></div>
+  </div>
+
+  <h2>Drift across the session</h2>
+  <table id="thirds"></table>
+
+  <h2>Findings that shape the design</h2>
+  <table>
+    <tr><th style="width:26%">Observation</th><th>Evidence status</th><th>Design consequence</th></tr>
+    <tr><td><b>Attention</b> has the widest dynamic range and clear episodic peaks.</td><td><span class="tag m">measured</span> from the file</td><td>Primary carrier of form: vault height + fog distance.</td></tr>
+    <tr><td><b>Meditation</b> declines slowly across the session while attention rises slightly.</td><td><span class="tag m">measured</span> (single recording)</td><td>Vault width and skin density. The slow drift becomes the long-range widening / closing of the space.</td></tr>
+    <tr><td><b>Calm and arousal mirror each other</b> (r ≈ −0.93; calm + arousal ≈ 96.6 ± 1.1).</td><td><span class="tag m">measured</span></td><td>Treated as <b>one axis</b>. Encoding both separately would visualise the same information twice. Arousal → colour and lean only.</td></tr>
+    <tr><td>~10.5 % of samples are invalid (59 of 561); all 11 “poor” flags fall in the second half of the recording.</td><td><span class="tag m">measured</span></td><td>Invalid samples become <b>ghost rings</b> (low, pale). Their values are interpolated only to keep atmosphere continuous — never presented as measurements.</td></tr>
+    <tr><td>The file has <b>no stimulus or blend marker</b>.</td><td><span class="tag">missing</span></td><td>The space shows time, not "response to a scent". An event log (blend, start/stop of exposure) is needed before any scent-specific claim.</td></tr>
+    <tr><td>Indices are headset-derived and proprietary.</td><td><span class="tag">documented limit</span></td><td>Called "attention / meditation index", never "emotion" or "memory".</td></tr>
+  </table>
+
+  <h2>Method</h2>
+  <table>
+    <tr><th style="width:18%">Step</th><th>What the code does</th></tr>
+    <tr><td>1 · Read</td><td>Parse CSV (comma / semicolon / tab). Required columns: <span class="mono">attention, meditation, calm, arousal</span>. A sample is valid when <span class="mono">valid = 1</span> (or, if absent, <span class="mono">signal_flag ≠ poor</span>) and all values are finite.</td></tr>
+    <tr><td>2 · Clean</td><td>Raw values are never altered. For the geometry only, invalid samples are linearly interpolated between neighbouring valid samples; leading/trailing gaps repeat the nearest valid value.</td></tr>
+    <tr><td>3 · Normalise</td><td>Min–max per signal over <b>valid samples only</b> → 0–1. Ranges are per recording, so values are not comparable across participants in absolute terms.</td></tr>
+    <tr><td>4 · Smooth</td><td>5 s centred moving average on the normalised series. This is a design choice: it removes 1 Hz jitter so the space reads as form, not noise.</td></tr>
+    <tr><td>5 · Map</td><td>Fixed, documented rules (see the 3D page, "How the space is made"). Same data → same space, every time.</td></tr>
+  </table>
+  <div class="note"><b>Interpretation boundary.</b> These indices are time-linked observations. They do not reveal odour chemistry, memory content or a definitive emotional state; differences may reflect attention drift, breathing, movement, blinking, sensor contact or other confounds.
+  Do not publish identifiable records without consent — this repository contains a pseudonymised copy (no wall-clock timestamps, no name in the file).</div>
+</main>
+
+<script type="module">
+import { parseCsv, buildSeries, summarize, formatTime, SIGNALS } from './js/data.js';
+
+const ACC = '#c21879', INK = '#161616', GREY = '#9a9a9a';
+const LANES = [
+  { k: 'attention', color: ACC, label: 'ATTENTION' },
+  { k: 'meditation', color: INK, label: 'MEDITATION' },
+  { k: 'calm', color: '#3e63dd', label: 'CALM' },
+  { k: 'arousal', color: '#e07b00', label: 'AROUSAL' },
+];
+
+function setup(c, cssH) {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const W = c.clientWidth;
+  c.width = Math.round(W * dpr);
+  c.height = Math.round(cssH * dpr);
+  c.style.height = cssH + 'px';
+  const g = c.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, cssH);
+  return { g, W, H: cssH };
+}
+
+function cards(sm) {
+  const items = [
+    [sm.n, 'samples (1 Hz)'],
+    [formatTime(sm.durationS), 'duration'],
+    [(sm.validRatio * 100).toFixed(1) + ' %', 'valid samples'],
+    [sm.invalidCount, `invalid (${sm.poorCount} flagged poor)`],
+    [sm.stats.attention.mean.toFixed(1), 'mean attention'],
+    [sm.stats.meditation.mean.toFixed(1), 'mean meditation'],
+    [sm.corr.calm.arousal.toFixed(2), 'r(calm, arousal)'],
+    [sm.attentionPeaks.length, 'attention peaks ≥ 75'],
+  ];
+  document.getElementById('cards').innerHTML = items.map(([b, s]) => `<div class="card"><b>${b}</b><span>${s}</span></div>`).join('');
+}
+
+function timeline(series) {
+  const c = document.getElementById('timeline');
+  const { g, W, H } = setup(c, 520);
+  const padL = 92, padR = 12, padT = 8;
+  const laneH = (H - padT - 28) / LANES.length;
+  const x = (i) => padL + (i / (series.n - 1)) * (W - padL - padR);
+  // invalid bands
+  for (let i = 0; i < series.n; i++) {
+    if (series.valid[i]) continue;
+    g.fillStyle = series.flag[i] === 'poor' ? 'rgba(0,0,0,0.16)' : 'rgba(194,24,121,0.10)';
+    g.fillRect(x(i) - 0.5, padT, Math.max(1.2, (W - padL - padR) / series.n), H - padT - 28);
+  }
+  LANES.forEach((ln, li) => {
+    const top = padT + li * laneH;
+    const [lo, hi] = series.range[ln.k];
+    const yv = (v) => top + laneH - 6 - ((v - lo) / (hi - lo || 1)) * (laneH - 14);
+    g.strokeStyle = '#e8e8e8'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(padL, top + laneH); g.lineTo(W - padR, top + laneH); g.stroke();
+    g.fillStyle = ln.color; g.font = '11px Arial'; g.textAlign = 'left';
+    g.fillText(ln.label, 8, top + 16);
+    g.fillStyle = '#999'; g.font = '10px Arial';
+    g.fillText(`${lo.toFixed(0)}–${hi.toFixed(0)}`, 8, top + 30);
+    // raw
+    g.strokeStyle = ln.color; g.globalAlpha = 0.35; g.lineWidth = 1;
+    g.beginPath();
+    series.raw[ln.k].forEach((v, i) => (i ? g.lineTo(x(i), yv(v)) : g.moveTo(x(i), yv(v))));
+    g.stroke();
+    // smooth (back to raw units)
+    g.globalAlpha = 1; g.lineWidth = 2;
+    g.beginPath();
+    series.smooth[ln.k].forEach((v, i) => { const y = yv(lo + v * (hi - lo)); i ? g.lineTo(x(i), y) : g.moveTo(x(i), y); });
+    g.stroke();
+  });
+  g.fillStyle = '#777'; g.font = '10px Arial'; g.textAlign = 'center';
+  for (let s = 0; s <= series.t[series.n - 1]; s += 60) g.fillText(formatTime(s), x(Math.min(series.n - 1, s)), H - 10);
+}
+
+function hist(series) {
+  const c = document.getElementById('hist');
+  const { g, W, H } = setup(c, 230);
+  const bins = 20;
+  const sets = [['attention', ACC], ['meditation', INK]];
+  const counts = sets.map(([k]) => {
+    const a = new Array(bins).fill(0);
+    for (let i = 0; i < series.n; i++) if (series.valid[i]) a[Math.min(bins - 1, Math.floor(series.raw[k][i] / 100 * bins))]++;
+    return a;
+  });
+  const max = Math.max(...counts.flat());
+  const bw = (W - 30) / bins;
+  counts.forEach((a, si) => {
+    g.fillStyle = sets[si][1]; g.globalAlpha = si ? 0.35 : 0.75;
+    a.forEach((v, b) => g.fillRect(20 + b * bw + si * 1.5, H - 24 - (v / max) * (H - 50), bw - 3, (v / max) * (H - 50)));
+  });
+  g.globalAlpha = 1; g.fillStyle = '#777'; g.font = '10px Arial'; g.textAlign = 'center';
+  [0, 25, 50, 75, 100].forEach((v) => g.fillText(v, 20 + (v / 100) * (W - 30), H - 8));
+  g.textAlign = 'left'; g.fillStyle = ACC; g.fillText('■ attention', 24, 14); g.fillStyle = '#555'; g.fillText('■ meditation', 100, 14);
+}
+
+function corr(sm) {
+  const c = document.getElementById('corr');
+  const { g, W, H } = setup(c, 230);
+  const n = SIGNALS.length, size = Math.min((W - 80) / n, (H - 40) / n);
+  SIGNALS.forEach((a, r) => SIGNALS.forEach((b, col) => {
+    const v = sm.corr[a][b];
+    const t = Math.abs(v);
+    g.fillStyle = v >= 0 ? `rgba(22,22,22,${t})` : `rgba(194,24,121,${t})`;
+    const x0 = 80 + col * size, y0 = 18 + r * size;
+    g.fillRect(x0, y0, size - 2, size - 2);
+    g.fillStyle = t > 0.5 ? '#fff' : '#333'; g.font = '12px Arial'; g.textAlign = 'center';
+    g.fillText(v.toFixed(2), x0 + size / 2, y0 + size / 2 + 4);
+  }));
+  g.fillStyle = '#555'; g.font = '11px Arial'; g.textAlign = 'right';
+  SIGNALS.forEach((s, r) => g.fillText(s, 74, 18 + r * size + size / 2 + 4));
+}
+
+function thirds(sm) {
+  const rows = sm.thirds.map((t, k) => `<tr><td>${['First', 'Middle', 'Last'][k]} third (${formatTime(t.from)}–${formatTime(t.to)})</td>${SIGNALS.map((s) => `<td>${t[s].toFixed(1)}</td>`).join('')}</tr>`).join('');
+  document.getElementById('thirds').innerHTML = `<tr><th>Window</th>${SIGNALS.map((s) => `<th>${s}</th>`).join('')}</tr>${rows}`;
+}
+
+function render(name, text) {
+  const series = buildSeries(parseCsv(text));
+  const sm = summarize(series);
+  document.getElementById('srcinfo').textContent = ` ${name} · ${series.label}`;
+  cards(sm); timeline(series); hist(series); corr(sm); thirds(sm);
+}
+
+async function init() {
+  try {
+    const res = await fetch('data/student_a.csv');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    render('student_a.csv', await res.text());
+  } catch (e) {
+    document.getElementById('srcinfo').textContent = ' Could not load data/student_a.csv (' + e.message + '). Use “Load another CSV”.';
+  }
+}
+let last = null;
+const keep = (name, text) => { last = [name, text]; render(name, text); };
+document.getElementById('csv').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try { keep(f.name, await f.text()); } catch (err) { document.getElementById('srcinfo').textContent = ' ' + err.message; }
+});
+addEventListener('resize', () => last && render(...last));
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "webxr-quest3-hand-locomotion",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "WebXR Quest 3 hand tracking locomotion, 1:70 scale. Sadece testler için package.json; yayın için build gerekmez.",
+  "scripts": {
+    "test": "node --test tests/gestures.test.js tests/locomotion.test.js tests/data.test.js tests/shell.test.js"
+  }
+}
